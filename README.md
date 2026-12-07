@@ -83,6 +83,8 @@ douyin/
   src/tt.d.ts         # tt API 的最小类型声明
   dev/preview.html    # 浏览器预览页
   dev/tt-shim.js      # 浏览器里模拟 tt 运行时（含 ?tap=x,y 调试参数）
+  dev/shot.html       # 固定 390×844 视口的导出页，用于截图/软著说明书配图（?seed=1 预置排行榜）
+  dev/shot-shim.js    # shot.html 对应的固定视口 tt 桩件
   dev/smoke.mjs       # 无头冒烟脚本：桩件模拟 tt，验证构建产物能启动并点进游戏
 ```
 

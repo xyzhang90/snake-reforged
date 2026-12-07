@@ -4,3 +4,5 @@ dist/
 *.local
 .vite/
 .trae-html-share-packages/
+# 软著申请材料（含身份证件与个人信息，不随公开仓库发布）
+软著/
