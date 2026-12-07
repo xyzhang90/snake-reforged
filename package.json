@@ -1,0 +1,18 @@
+{
+  "name": "snake-reforged",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "把大一 C 语言控制台贪吃蛇重制为 Canvas 网页版：连击、限时金果、穿墙模式、粒子特效与本地排行榜。",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

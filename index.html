@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>贪吃蛇 · 重制版 | Snake Reforged</title>
+    <meta
+      name="description"
+      content="把大一 C 语言控制台贪吃蛇重制为 Canvas 网页版：四档难度、障碍物、限时金果、连击、穿墙模式、粒子特效与本地排行榜。"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a12'/%3E%3Cpath d='M8 20h6v-8h10v8h-6v4H8z' fill='%2322d3ee'/%3E%3Ccircle cx='12' cy='16' r='1.6' fill='%23070a12'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">◆</span>
+          <div>
+            <h1>贪吃蛇 · 重制版</h1>
+            <p>Snake Reforged · 源起：大一 C 语言控制台版</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-mute" class="icon-btn" title="静音 (M)" aria-label="静音">🔊</button>
+          <button id="btn-menu" class="icon-btn" title="返回菜单 (Esc)" aria-label="返回菜单">☰</button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage">
+        <canvas id="game" aria-label="贪吃蛇游戏画面"></canvas>
+
+        <div class="hud" id="hud">
+          <div class="hud-item">
+            <span class="hud-label">得分</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">连击</span>
+            <strong id="hud-combo">×1</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">最高</span>
+            <strong id="hud-best">0</strong>
+          </div>
+          <div class="hud-item hud-diff">
+            <span class="hud-label">难度</span>
+            <strong id="hud-diff">普通</strong>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay" data-visible="true">
+          <section class="screen" data-screen="menu">
+            <p class="eyebrow">SNAKE REFORGED</p>
+            <h2>选择难度</h2>
+            <div class="diff-grid" id="diff-grid"></div>
+
+            <label class="switch-row">
+              <span>
+                <b>穿墙模式</b>
+                <small>撞到边缘时从对侧穿出，而不是直接结束</small>
+              </span>
+              <input type="checkbox" id="wrap-toggle" />
+            </label>
+
+            <div class="menu-actions">
+              <button class="btn primary" id="btn-start">开始游戏</button>
+              <button class="btn" id="btn-board">排行榜</button>
+              <button class="btn" id="btn-profile">我的信息</button>
+            </div>
+
+            <p class="tips">
+              吃 <b class="c-amber">金果</b> 得 5 倍分数并多长一节；3.5 秒内连续进食触发 <b class="c-cyan">连击</b>（最高 ×5）；每吃 5 个食物会出现一次限时金果。
+            </p>
+          </section>
+
+          <section class="screen" data-screen="board">
+            <h2>排行榜</h2>
+            <p class="screen-sub">本地存档（localStorage）· 取最高分前 10 名</p>
+            <ol class="board" id="board-list"></ol>
+            <div class="menu-actions">
+              <button class="btn primary" data-action="back">返回</button>
+              <button class="btn danger" id="btn-clear">清空记录</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="profile">
+            <h2>我的信息</h2>
+            <div class="stats" id="profile-stats"></div>
+            <label class="name-row">
+              昵称
+              <input id="profile-name" maxlength="12" autocomplete="off" />
+            </label>
+            <div class="menu-actions">
+              <button class="btn primary" id="btn-save-name">保存昵称</button>
+              <button class="btn ghost" data-action="back">返回</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="over">
+            <p class="eyebrow">GAME OVER</p>
+            <h2 id="over-title">游戏结束</h2>
+            <p class="screen-sub" id="over-reason"></p>
+            <div class="result-grid">
+              <div><span>本局得分</span><strong id="over-score">0</strong></div>
+              <div><span>最高连击</span><strong id="over-combo">×1</strong></div>
+              <div><span>长度</span><strong id="over-length">3</strong></div>
+            </div>
+            <label class="name-row">
+              昵称
+              <input id="over-name" maxlength="12" autocomplete="off" />
+            </label>
+            <div class="menu-actions">
+              <button class="btn primary" id="btn-save-score">保存成绩</button>
+              <button class="btn" id="btn-retry">再来一局</button>
+              <button class="btn ghost" data-action="back">返回菜单</button>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="pause">
+            <h2>已暂停</h2>
+            <p class="screen-sub">按空格或点击下方按钮继续</p>
+            <div class="menu-actions">
+              <button class="btn primary" id="btn-resume">继续游戏</button>
+              <button class="btn ghost" data-action="back">返回菜单</button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        WASD / 方向键 移动 · 空格 暂停 · R 重开 · M 静音 · 手机可在画面上滑动转向
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
