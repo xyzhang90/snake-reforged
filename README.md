@@ -77,7 +77,7 @@ douyin/
   game.js             # 构建产物，抖音开发者工具直接加载
   game.json           # 竖屏配置（deviceOrientation: portrait）
   project.config.json # 工程配置，appid 需换成自己的
-  icon.png            # 512×512 应用图标，上传版本时用
+  icon-600.png        # 600×600 应用图标，创建应用与提审时上传
   src/main.ts         # 小游戏入口：Canvas 自绘 UI、触摸转向、菜单/暂停/结算/排行榜
   src/platform.ts     # tt API 封装：屏幕尺寸、本地存储、震动、音效
   src/tt.d.ts         # tt API 的最小类型声明
@@ -88,9 +88,9 @@ douyin/
 
 与网页版的差异：竖屏 20×30 网格（手机单手握持更好点），全部界面用 Canvas 手绘（小游戏没有 DOM），输入改为滑动转向 + 点按按钮，音效在宿主不支持 WebAudio 时自动静音降级。
 
-应用图标（512×512，创建应用和上传版本时都会用到）：`douyin/icon.png`。
+应用图标：`douyin/icon-600.png`（600×600 PNG，符合平台头像要求，创建应用和提审时都会用到）。
 
-<img src="douyin/icon.png" width="160" alt="小游戏图标" />
+<img src="douyin/icon-600.png" width="160" alt="小游戏图标" />
 
 ### 上传到抖音（完整流程）
 
@@ -98,7 +98,7 @@ douyin/
 2. **装工具**：下载安装[抖音开发者工具](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/developer-tool/download)，用抖音账号扫码登录。
 3. **建工程**：新建项目 → 选择「小游戏」→ 目录选到本仓库的 `douyin/` → AppID 填自己的（没有就先去[抖音开放平台](https://developer.open-douyin.com/)注册个人开发者并创建小游戏应用，拿到 `tt` 开头的 AppID）。
 4. **本地预览**：工具里能直接看到画面；点「预览」会生成二维码，用抖音扫码即可真机调试（测试号只能预览，不能上传）。
-5. **上传**：确认 `douyin/project.config.json` 里的 `appid` 是自己的，点工具右上角「上传」→ 选择图标 `douyin/icon.png`（512×512）→ 填版本号（如 `1.0.0`）和更新说明。
+5. **上传**：确认 `douyin/project.config.json` 里的 `appid` 是自己的，点工具右上角「上传」→ 选择图标 `douyin/icon-600.png`（600×600）→ 填版本号（如 `1.0.0`）和更新说明。
 6. **提审发布**：登录开放平台控制台 → 版本管理 → 找到刚上传的版本 → 提交审核（选好类目「游戏」，填测试账号/说明）→ 审核通过后点击发布。
 
 ### 上线前的资质清单（个人主体也能做，但要提前办）
