@@ -1,4 +1,4 @@
-import { COLS, ROWS, type BonusFood, type Dir, type Point, type Status } from './game';
+import type { BonusFood, Dir, Point, Status } from './game';
 
 export interface RenderState {
   snake: Point[];
@@ -12,6 +12,17 @@ export interface RenderState {
   combo: number;
   now: number;
   status: Status;
+  /** 网格列数 */
+  cols: number;
+  /** 网格行数 */
+  rows: number;
+}
+
+/** 自定义画布尺寸，小游戏环境没有 DOM 时使用 */
+export interface RenderSize {
+  width: number;
+  height: number;
+  dpr: number;
 }
 
 interface Particle {
@@ -44,12 +55,14 @@ export class Renderer {
   private shakeAmp = 0;
   private flashAlpha = 0;
   private flashColor = '#ef4444';
-  private cell = 24;
   private cssW = 0;
   private cssH = 0;
   private dpr = 1;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly sizeProvider?: () => RenderSize,
+  ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('浏览器不支持 Canvas 2D');
     this.ctx = ctx;
@@ -61,11 +74,12 @@ export class Renderer {
     this.update(dt);
 
     const ctx = this.ctx;
-    const { cssW, cssH, cell } = this;
+    const { cssW, cssH } = this;
+    const cell = cssW / Math.max(1, state.cols);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    this.drawBackground(cssW, cssH, cell);
+    this.drawBackground(cssW, cssH, cell, state.cols, state.rows);
 
     ctx.save();
     if (this.shakeAmp > 0.2) {
@@ -155,10 +169,16 @@ export class Renderer {
   }
 
   private syncSize(): void {
-    const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const size = this.sizeProvider
+      ? this.sizeProvider()
+      : {
+          width: this.canvas.getBoundingClientRect().width,
+          height: this.canvas.getBoundingClientRect().height,
+          dpr: Math.min(2, window.devicePixelRatio || 1),
+        };
+    const dpr = Math.max(1, size.dpr);
+    const w = Math.max(1, Math.round(size.width));
+    const h = Math.max(1, Math.round(size.height));
     if (this.cssW !== w || this.cssH !== h || this.dpr !== dpr) {
       this.cssW = w;
       this.cssH = h;
@@ -166,10 +186,9 @@ export class Renderer {
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
     }
-    this.cell = this.cssW / COLS;
   }
 
-  private drawBackground(w: number, h: number, cell: number): void {
+  private drawBackground(w: number, h: number, cell: number, cols: number, rows: number): void {
     const ctx = this.ctx;
     const bg = ctx.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, '#080c17');
@@ -181,11 +200,11 @@ export class Renderer {
     ctx.strokeStyle = 'rgba(94, 234, 212, 0.06)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = 1; x < COLS; x++) {
+    for (let x = 1; x < cols; x++) {
       ctx.moveTo(Math.round(x * cell) + 0.5, 0);
       ctx.lineTo(Math.round(x * cell) + 0.5, h);
     }
-    for (let y = 1; y < ROWS; y++) {
+    for (let y = 1; y < rows; y++) {
       ctx.moveTo(0, Math.round(y * cell) + 0.5);
       ctx.lineTo(w, Math.round(y * cell) + 0.5);
     }

@@ -46,6 +46,10 @@ export interface TickEvent {
 export interface GameOptions {
   difficulty: DifficultyId;
   wrap: boolean;
+  /** 网格列数，默认 40（网页横屏） */
+  cols?: number;
+  /** 网格行数，默认 20（网页横屏） */
+  rows?: number;
   /** 注入随机源，测试时可确定性 */
   rng?: () => number;
   /** 初始食物位置，测试时可指定 */
@@ -56,20 +60,19 @@ export interface BonusFood extends Point {
   expiresAt: number;
 }
 
-// 原版困难档的 4 处 2×2 障碍，保持对角对称
-const OBSTACLE_ANCHORS: readonly Point[] = [
-  { x: 10, y: 4 },
-  { x: 10, y: 13 },
-  { x: 28, y: 4 },
-  { x: 28, y: 13 },
-];
-
 const cellKey = (x: number, y: number): string => `${x},${y}`;
 const samePoint = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 
-function buildObstacles(): Point[] {
+/** 4 处 2×2 障碍，按场地比例摆放（40×20 时恰好是 10/28 与 4/13） */
+function buildObstacles(cols: number, rows: number): Point[] {
+  const anchors: readonly Point[] = [
+    { x: Math.round(cols * 0.25), y: Math.round(rows * 0.2) },
+    { x: Math.round(cols * 0.25), y: Math.round(rows * 0.65) },
+    { x: Math.round(cols * 0.7), y: Math.round(rows * 0.2) },
+    { x: Math.round(cols * 0.7), y: Math.round(rows * 0.65) },
+  ];
   const cells: Point[] = [];
-  for (const anchor of OBSTACLE_ANCHORS) {
+  for (const anchor of anchors) {
     for (let dy = 0; dy < 2; dy++) {
       for (let dx = 0; dx < 2; dx++) {
         cells.push({ x: anchor.x + dx, y: anchor.y + dy });
@@ -87,6 +90,8 @@ export const RIGHT: Dir = { x: 1, y: 0 };
 export class SnakeGame {
   readonly difficulty: DifficultyConfig;
   readonly wrap: boolean;
+  readonly cols: number;
+  readonly rows: number;
   readonly obstacles: readonly Point[];
 
   snake: Point[];
@@ -112,12 +117,14 @@ export class SnakeGame {
   constructor(options: GameOptions) {
     this.difficulty = DIFFICULTIES.find((d) => d.id === options.difficulty) ?? DIFFICULTIES[0];
     this.wrap = options.wrap;
+    this.cols = Math.max(8, Math.floor(options.cols ?? COLS));
+    this.rows = Math.max(8, Math.floor(options.rows ?? ROWS));
     this.rng = options.rng ?? Math.random;
-    this.obstacles = this.difficulty.obstacles ? buildObstacles() : [];
+    this.obstacles = this.difficulty.obstacles ? buildObstacles(this.cols, this.rows) : [];
     this.obstacleSet = new Set(this.obstacles.map((p) => cellKey(p.x, p.y)));
 
-    const cx = Math.floor(COLS / 2);
-    const cy = Math.floor(ROWS / 2);
+    const cx = Math.floor(this.cols / 2);
+    const cy = Math.floor(this.rows / 2);
     this.snake = [
       { x: cx, y: cy },
       { x: cx - 1, y: cy },
@@ -173,9 +180,9 @@ export class SnakeGame {
     let ny = head.y + this.dir.y;
 
     if (this.wrap) {
-      nx = (nx + COLS) % COLS;
-      ny = (ny + ROWS) % ROWS;
-    } else if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+      nx = (nx + this.cols) % this.cols;
+      ny = (ny + this.rows) % this.rows;
+    } else if (nx < 0 || nx >= this.cols || ny < 0 || ny >= this.rows) {
       return this.die('wall', idle);
     }
 
@@ -242,8 +249,8 @@ export class SnakeGame {
     if (exclude) occupied.add(cellKey(exclude.x, exclude.y));
 
     const free: Point[] = [];
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
         if (!occupied.has(cellKey(x, y))) free.push({ x, y });
       }
     }

@@ -62,6 +62,47 @@ src/
 
 核心逻辑与渲染完全解耦：`SnakeGame` 不依赖 DOM 与 Canvas，`tick()` 只接受一个时间戳并返回本步发生了什么（是否吃到、加了多少分、是否死亡），因此可以脱离浏览器做确定性测试。
 
+## 抖音小游戏版
+
+同一套核心逻辑（`src/game.ts` + `src/renderer.ts`）另出了一份竖屏小游戏工程，放在 `douyin/`，可直接用抖音开发者工具打开投稿。
+
+```bash
+npm run build:douyin   # 打包成 douyin/game.js（单文件 IIFE）
+npm run dev:douyin     # 打包并在浏览器打开竖屏预览（http://localhost:5174/dev/preview.html）
+```
+
+```
+douyin/
+  game.js             # 构建产物，抖音开发者工具直接加载
+  game.json           # 竖屏配置（deviceOrientation: portrait）
+  project.config.json # 工程配置，appid 需换成自己的
+  src/main.ts         # 小游戏入口：Canvas 自绘 UI、触摸转向、菜单/暂停/结算/排行榜
+  src/platform.ts     # tt API 封装：屏幕尺寸、本地存储、震动、音效
+  src/tt.d.ts         # tt API 的最小类型声明
+  dev/preview.html    # 浏览器预览页
+  dev/tt-shim.js      # 浏览器里模拟 tt 运行时（含 ?tap=x,y 调试参数）
+```
+
+与网页版的差异：竖屏 20×30 网格（手机单手握持更好点），全部界面用 Canvas 手绘（小游戏没有 DOM），输入改为滑动转向 + 点按按钮，音效在宿主不支持 WebAudio 时自动静音降级。
+
+### 上传到抖音（完整流程）
+
+1. **构建**：`npm run build:douyin`，确认 `douyin/game.js` 已更新。
+2. **装工具**：下载安装[抖音开发者工具](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/developer-tool/download)，用抖音账号扫码登录。
+3. **建工程**：新建项目 → 选择「小游戏」→ 目录选到本仓库的 `douyin/` → AppID 填自己的（没有就先去[抖音开放平台](https://developer.open-douyin.com/)注册个人开发者并创建小游戏应用，拿到 `tt` 开头的 AppID）。
+4. **本地预览**：工具里能直接看到画面；点「预览」会生成二维码，用抖音扫码即可真机调试（测试号只能预览，不能上传）。
+5. **上传**：确认 `douyin/project.config.json` 里的 `appid` 是自己的，点工具右上角「上传」→ 填版本号（如 `1.0.0`）和更新说明。
+6. **提审发布**：登录开放平台控制台 → 版本管理 → 找到刚上传的版本 → 提交审核（选好类目「游戏」，填测试账号/说明）→ 审核通过后点击发布。
+
+### 上线前的资质清单（个人主体也能做，但要提前办）
+
+- **计算机软件著作权登记证书**：小游戏类目必需，建议项目定稿前就去申请（普通通道通常要一两个月，可加急）。
+- **ICP 备案 / 网站／App 核准**：抖音小游戏需要主体完成 ICP 备案（个人可办）。
+- **游戏备案（小游戏备案）**：无版号的休闲小游戏按平台要求走小游戏备案流程；有版号则直接提交版号信息。具体材料以开放平台「资质要求」页的最新说明为准。
+- **内容合规**：无抽奖、无诱导分享、无第三方支付，广告需接入平台流量主。
+
+卡点通常不在代码而在资质，代码侧现在就能跑通「预览 → 真机调试 → 上传」三步。
+
 ## 部署
 
 仓库已配置 GitHub Actions：推送到 `main` 后自动 `npm ci && npm test && npm run build`，并把 `dist/` 发布到 GitHub Pages。

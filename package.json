@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:douyin": "vite build --config vite.douyin.config.ts",
+    "dev:douyin": "vite build --config vite.douyin.config.ts && vite douyin --port 5174 --open /dev/preview.html"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

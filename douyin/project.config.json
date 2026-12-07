@@ -1,0 +1,12 @@
+{
+  "appid": "tt0000000000000000",
+  "projectname": "snake-reforged",
+  "miniprogramRoot": "./",
+  "compileType": "game",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false,
+    "autoAudits": false
+  }
+}

@@ -321,6 +321,8 @@ function frame(now: number): void {
       combo: target.combo,
       now,
       status: target.status,
+      cols: target.cols,
+      rows: target.rows,
     },
     dt,
   );
