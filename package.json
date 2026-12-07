@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:douyin": "vite build --config vite.douyin.config.ts",
-    "dev:douyin": "vite build --config vite.douyin.config.ts && vite douyin --port 5174 --open /dev/preview.html"
+    "dev:douyin": "vite build --config vite.douyin.config.ts && vite douyin --port 5174 --open /dev/preview.html",
+    "test:douyin": "vite build --config vite.douyin.config.ts && node douyin/dev/smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

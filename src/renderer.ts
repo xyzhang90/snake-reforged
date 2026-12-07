@@ -168,14 +168,18 @@ export class Renderer {
     this.flashAlpha *= 0.9;
   }
 
+  /** 没有外部尺寸来源时自己量画布；小游戏运行时没有 DOM，退回到画布像素尺寸 */
+  private measureCanvas(): RenderSize {
+    const hasDom = typeof window !== 'undefined' && typeof this.canvas.getBoundingClientRect === 'function';
+    if (!hasDom) {
+      return { width: this.canvas.width || 1, height: this.canvas.height || 1, dpr: 1 };
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    return { width: rect.width, height: rect.height, dpr: Math.min(2, window.devicePixelRatio || 1) };
+  }
+
   private syncSize(): void {
-    const size = this.sizeProvider
-      ? this.sizeProvider()
-      : {
-          width: this.canvas.getBoundingClientRect().width,
-          height: this.canvas.getBoundingClientRect().height,
-          dpr: Math.min(2, window.devicePixelRatio || 1),
-        };
+    const size = this.sizeProvider ? this.sizeProvider() : this.measureCanvas();
     const dpr = Math.max(1, size.dpr);
     const w = Math.max(1, Math.round(size.width));
     const h = Math.max(1, Math.round(size.height));
